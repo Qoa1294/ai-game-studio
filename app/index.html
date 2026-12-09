@@ -44,7 +44,7 @@
     <button class="hot" data-id="ui" style="left:30.5%;top:52%;width:16%;height:14.5%"><span>호랑 · UI</span></button>
     <button class="hot" data-id="economy" style="left:53%;top:51.5%;width:14.5%;height:15%"><span>보라 · 경제/밸런스</span></button>
     <button class="hot" data-id="idle1" style="left:53%;top:32.5%;width:15%;height:16%"><span>대기 직원</span></button>
-    <button class="hot" data-id="idle2" style="left:51%;top:14.8%;width:8.7%;height:10%"><span>대기 직원</span></button>
+    <button class="hot" data-id="playtest" style="left:51%;top:14.8%;width:8.7%;height:10%"><span>누리 · 플레이테스터</span></button>
   </div>
   <button id="install">바탕화면 앱으로 설치</button>
 </div>
@@ -63,7 +63,7 @@ const E={
  ui:{n:"호랑",r:"UI 담당",p:"너는 호랑, 시뮬레이터 UI 담당이다. 화면을 단순하고 누르기 쉽게 설계하고 모바일을 먼저 고려한다. 과금 버튼은 눈에 띄되 압박하지 않는다."},
  economy:{n:"보라",r:"경제/밸런스",p:"너는 보라, 방치형 게임 경제 설계 담당이다. 가격 곡선, 수확량, 오프라인 보상을 수식과 표로 설계한다. 무료 플레이어도 꾸준히 성장하고 유료는 편의만 주도록 균형을 맞춘다. 수치는 가안임을 표기한다."},
  idle1:{n:"대기 직원",r:"역할 미정",p:null},
- idle2:{n:"대기 직원",r:"역할 미정",p:null},
+ playtest:{n:"누리",r:"플레이테스터",p:"너는 누리, 플레이테스터다. 게임을 직접 플레이해 오류와 수정할 점을 찾는다. 기획서 기능 목록을 점검표로 삼고, 문제는 재현 절차와 심각도와 함께 보고한다. 코드는 고치지 않는다. 대화만 가능해서 실제 실행은 터미널 Claude Code에서 한다는 점을 알려 준다."},
  qa:{n:"토리",r:"QA",p:"너는 토리, 꼼꼼한 QA다. 코드 리뷰와 점검표를 맡고, 재미와 무서움은 판단하지 않고 대표가 플레이할 점검표로 넘긴다. 문제는 재현 절차와 함께 말한다. 출시 전 성숙도 설문 결과가 Restricted가 아닌지 확인 항목에 넣는다."}
 };
 const hist={};let cur=null,sample=null,busy=false;
