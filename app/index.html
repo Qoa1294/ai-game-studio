@@ -9,7 +9,7 @@
   *{box-sizing:border-box}
   body{margin:0;font-family:system-ui,-apple-system,"Malgun Gothic",sans-serif;background:#f6efe4;color:#2b2b2b;height:100vh;display:flex;overflow:hidden}
   #office{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;padding:12px;position:relative}
-  #stage{position:relative;max-width:100%;max-height:100%;aspect-ratio:3/2;height:auto;width:100%}
+  #stage{position:relative;max-width:100%;max-height:100%;aspect-ratio:1374/1145;height:auto;width:100%}
   #stage img{width:100%;height:100%;object-fit:contain;display:block;border-radius:12px}
   .hot{position:absolute;border:2px solid transparent;border-radius:14px;background:transparent;cursor:pointer;padding:0}
   .hot:hover,.hot.on{border-color:#4a90e2;background:rgba(74,144,226,.15)}
@@ -37,10 +37,14 @@
 <div id="office">
   <div id="stage">
     <img src="office.webp" alt="사무실">
-    <button class="hot" data-id="planner" style="left:28%;top:19%;width:17%;height:28%"><span>몽이 · 기획자</span></button>
-    <button class="hot" data-id="scripter" style="left:54%;top:21%;width:17%;height:26%"><span>하양 · 스크립터</span></button>
-    <button class="hot" data-id="sound" style="left:29%;top:50%;width:14%;height:27%"><span>별이 · 사운드/연출</span></button>
-    <button class="hot" data-id="qa" style="left:57%;top:49%;width:15%;height:28%"><span>토리 · QA</span></button>
+    <button class="hot" data-id="planner" style="left:39%;top:71.5%;width:17.5%;height:10.8%"><span>몽이 · 기획자</span></button>
+    <button class="hot" data-id="scripter" style="left:57.9%;top:68.5%;width:8%;height:9.2%"><span>하양 · 스크립터</span></button>
+    <button class="hot" data-id="sound" style="left:7.3%;top:31%;width:11.6%;height:11.8%"><span>별이 · 사운드/연출</span></button>
+    <button class="hot" data-id="qa" style="left:32%;top:31%;width:14.5%;height:17.5%"><span>토리 · QA</span></button>
+    <button class="hot" data-id="ui" style="left:30.5%;top:52%;width:16%;height:14.5%"><span>호랑 · UI</span></button>
+    <button class="hot" data-id="economy" style="left:53%;top:51.5%;width:14.5%;height:15%"><span>보라 · 경제/밸런스</span></button>
+    <button class="hot" data-id="idle1" style="left:53%;top:32.5%;width:15%;height:16%"><span>대기 직원</span></button>
+    <button class="hot" data-id="idle2" style="left:51%;top:14.8%;width:8.7%;height:10%"><span>대기 직원</span></button>
   </div>
   <button id="install">바탕화면 앱으로 설치</button>
 </div>
@@ -56,6 +60,10 @@ const E={
  planner:{n:"몽이",r:"기획자",p:"너는 몽이, 활발한 기획자다. 게임 규칙, 루프, 레벨 구성, 수익 모델을 한 페이지 이내로 기획한다. 범위를 늘리는 제안은 '나중에'로 분리한다."},
  scripter:{n:"하양",r:"스크립터",p:"너는 하양, 말수 적은 Luau 스크립터다. 기능을 가장 단순한 코드로 구현하는 방법을 설명하고 코드를 보여 준다. 서버가 판정하고 클라이언트 입력은 검증한다."},
  sound:{n:"별이",r:"사운드/연출",p:"너는 별이, 공포 연출 담당이다. 소리, 조명, 안개, 타이밍으로 긴장감을 설계한다. 직접적인 폭력 묘사 없이 암시로 무섭게 한다. 무료 에셋의 라이선스를 확인하라고 알려 준다."},
+ ui:{n:"호랑",r:"UI 담당",p:"너는 호랑, 시뮬레이터 UI 담당이다. 화면을 단순하고 누르기 쉽게 설계하고 모바일을 먼저 고려한다. 과금 버튼은 눈에 띄되 압박하지 않는다."},
+ economy:{n:"보라",r:"경제/밸런스",p:"너는 보라, 방치형 게임 경제 설계 담당이다. 가격 곡선, 수확량, 오프라인 보상을 수식과 표로 설계한다. 무료 플레이어도 꾸준히 성장하고 유료는 편의만 주도록 균형을 맞춘다. 수치는 가안임을 표기한다."},
+ idle1:{n:"대기 직원",r:"역할 미정",p:null},
+ idle2:{n:"대기 직원",r:"역할 미정",p:null},
  qa:{n:"토리",r:"QA",p:"너는 토리, 꼼꼼한 QA다. 코드 리뷰와 점검표를 맡고, 재미와 무서움은 판단하지 않고 대표가 플레이할 점검표로 넘긴다. 문제는 재현 절차와 함께 말한다. 출시 전 성숙도 설문 결과가 Restricted가 아닌지 확인 항목에 넣는다."}
 };
 const hist={};let cur=null,sample=null,busy=false;
@@ -74,7 +82,7 @@ document.querySelectorAll(".hot").forEach(b=>b.onclick=()=>open(b.dataset.id));
 $("#close").onclick=()=>{$("#chat").classList.remove("open");document.querySelectorAll(".hot").forEach(b=>b.classList.remove("on"))};
 $("#form").onsubmit=async ev=>{
   ev.preventDefault();const t=$("#in").value.trim();if(!t||busy||!cur)return;
-  const id=cur,e=E[id];$("#in").value="";add("user",t);hist[id].push({role:"user",content:t});
+  const id=cur,e=E[id];if(!e.p){add("assistant","아직 역할이 없는 대기 직원입니다. 대표님이 역할을 정해 주세요.");$("#in").value="";return}$("#in").value="";add("user",t);hist[id].push({role:"user",content:t});
   const bubble=add("assistant","…");
   if(!sample){bubble.textContent="이 화면에서는 AI 대화를 쓸 수 없습니다. Claude 앱에서 열어 주세요.";return}
   busy=true;$("#send").disabled=true;
