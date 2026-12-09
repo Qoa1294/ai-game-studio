@@ -1,5 +1,9 @@
 {
   "env": {
     "CLAUDE_CODE_EXPERIMENTAL_CODE_MODE": "1"
+  },
+  "hooks": {
+    "SubagentStart": [{ "hooks": [{ "type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/status.sh\" start" }] }],
+    "SubagentStop": [{ "hooks": [{ "type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/status.sh\" stop" }] }]
   }
 }

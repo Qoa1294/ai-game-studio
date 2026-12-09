@@ -16,6 +16,11 @@
   .hot span{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);background:#2b2b2b;color:#fff;font-size:12px;padding:2px 8px;border-radius:8px;white-space:nowrap;opacity:0;pointer-events:none}
   .hot:hover span,.hot.on span{opacity:1}
   #install{position:absolute;top:18px;left:18px;display:none;background:#fff;border:1px solid #ccc;border-radius:8px;padding:6px 10px;cursor:pointer}
+  #statusbar{position:absolute;top:18px;right:18px;background:#fff;border:1px solid #ccc;border-radius:8px;padding:6px 10px;font-size:13px;max-width:60%}
+  #statusbar button{margin-left:6px;cursor:pointer}
+  .hot.work{border-color:#f5a623;background:rgba(245,166,35,.18);animation:p 1.2s infinite}
+  @keyframes p{50%{background:rgba(245,166,35,.04)}}
+  .badge{position:absolute;left:50%;top:100%;transform:translateX(-50%);background:#f5a623;color:#fff;font-size:12px;padding:2px 8px;border-radius:8px;white-space:nowrap;pointer-events:none}
   #chat{width:0;overflow:hidden;background:#fff;border-left:1px solid #ddd;display:flex;flex-direction:column;transition:width .2s}
   #chat.open{width:380px}
   #chat>*{min-width:380px}
@@ -32,6 +37,7 @@
   #send:disabled{opacity:.5}
   @media(max-width:760px){body{flex-direction:column}#chat{width:100%;height:0}#chat.open{width:100%;height:55vh}#chat>*{min-width:0}}
 </style>
+<script type="application/json" id="claude-artifacts-manifest">{"permissions":["full-access"]}</script>
 </head>
 <body>
 <div id="office">
@@ -46,6 +52,7 @@
     <button class="hot" data-id="idle1" style="left:53%;top:32.5%;width:15%;height:16%"><span>대기 직원</span></button>
     <button class="hot" data-id="playtest" style="left:51%;top:14.8%;width:8.7%;height:10%"><span>누리 · 플레이테스터</span></button>
   </div>
+  <div id="statusbar" style="display:none"></div>
   <button id="install">바탕화면 앱으로 설치</button>
 </div>
 <aside id="chat">
@@ -93,9 +100,46 @@ $("#form").onsubmit=async ev=>{
   }catch(err){bubble.textContent="오류: "+(err&&err.message||"다시 시도해 주세요");hist[id].pop()}
   busy=false;$("#send").disabled=false;
 };
+const MAP={planner:"planner",scripter:"scripter","sound-director":"sound",qa:"qa","ui-designer":"ui","economy-designer":"economy",playtester:"playtest"};
+const LOG="~/ai-game-studio/.status/log.txt",STALE=1800;
+function working(txt){
+  const run={},now=Date.now()/1000;
+  for(const l of txt.split("\n")){const [ts,k,id,ty]=l.trim().split(" ");if(!ty)continue;if(k==="start")run[id]={ts:+ts,ty};else if(k==="stop")delete run[id]}
+  const w={};
+  for(const r of Object.values(run)){const c=MAP[r.ty];if(c&&now-r.ts<STALE&&(!w[c]||r.ts<w[c]))w[c]=r.ts}
+  return w;
+}
+async function startStatus(d){
+  const bar=$("#statusbar");bar.style.display="block";
+  const say=t=>{bar.textContent=t};
+  let timer=null;
+  async function tick(){
+    let txt="";
+    try{txt=await d.fs.readFile(LOG,"utf8")}
+    catch(e){if(!String(e.message).startsWith("ENOENT")){say("상태 파일을 읽지 못했습니다: "+e.message);return}}
+    const w=working(txt),now=Date.now()/1000,n=Object.keys(w).length;
+    say(n?"일하는 직원 "+n+"명":"모두 대기 중");
+    document.querySelectorAll(".hot").forEach(b=>{
+      const ts=w[b.dataset.id];b.classList.toggle("work",!!ts);
+      let g=b.querySelector(".badge");
+      if(ts){if(!g){g=document.createElement("i");g.className="badge";b.appendChild(g)}const s=Math.floor(now-ts);g.textContent="작업 중 "+Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+      else if(g)g.remove();
+    });
+  }
+  async function go(){tick();timer=setInterval(tick,2000)}
+  let st="unavailable";
+  try{st=await d.permissions.state("full-access")}catch(e){}
+  if(st==="granted")return go();
+  if(st==="unavailable"){say("이 창에서는 작업 상태를 볼 수 없습니다.");return}
+  say("직원 작업 상태를 보려면 폴더 읽기 권한이 필요합니다. ");
+  const b=document.createElement("button");b.textContent="권한 허용";
+  b.onclick=async()=>{try{const r=await d.permissions.request(["full-access"]);if(r["full-access"]==="granted"){b.remove();go()}else say("권한이 허용되지 않았습니다.")}catch(e){say("권한 요청 실패: "+e.message)}};
+  bar.appendChild(b);
+}
 (async()=>{
   sample=await claude.use("sample");
   const d=await claude.use("desktop");
+  if(d&&d.fs)return startStatus(d);
   if(d&&d.install){const s=await d.install.state();if(s==="available"){const b=$("#install");b.style.display="block";b.onclick=()=>d.install.request()}}
 })();
 </script>
