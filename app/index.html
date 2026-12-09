@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>우리 회사 사무실</title>
+<meta name="claude:search" content="귀여운 동물 직원 4명이 있는 사무실 그림. 직원을 클릭하면 오른쪽에 채팅창이 열려 그 직원과 대화할 수 있다. 로블록스 공포 게임 제작 회사의 기획자, 스크립터, QA, 사운드 담당 AI 직원 채팅 앱.">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Malgun Gothic",sans-serif;background:#f6efe4;color:#2b2b2b;height:100vh;display:flex;overflow:hidden}
+  #office{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;padding:12px;position:relative}
+  #stage{position:relative;max-width:100%;max-height:100%;aspect-ratio:3/2;height:auto;width:100%}
+  #stage img{width:100%;height:100%;object-fit:contain;display:block;border-radius:12px}
+  .hot{position:absolute;border:2px solid transparent;border-radius:14px;background:transparent;cursor:pointer;padding:0}
+  .hot:hover,.hot.on{border-color:#4a90e2;background:rgba(74,144,226,.15)}
+  .hot span{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);background:#2b2b2b;color:#fff;font-size:12px;padding:2px 8px;border-radius:8px;white-space:nowrap;opacity:0;pointer-events:none}
+  .hot:hover span,.hot.on span{opacity:1}
+  #install{position:absolute;top:18px;left:18px;display:none;background:#fff;border:1px solid #ccc;border-radius:8px;padding:6px 10px;cursor:pointer}
+  #chat{width:0;overflow:hidden;background:#fff;border-left:1px solid #ddd;display:flex;flex-direction:column;transition:width .2s}
+  #chat.open{width:380px}
+  #chat>*{min-width:380px}
+  #head{padding:12px 14px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center}
+  #head b{font-size:16px}#head small{display:block;color:#777}
+  #close{border:0;background:none;font-size:20px;cursor:pointer}
+  #log{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+  .m{max-width:85%;padding:8px 11px;border-radius:12px;white-space:pre-wrap;line-height:1.45;font-size:14px}
+  .u{align-self:flex-end;background:#4a90e2;color:#fff}
+  .a{align-self:flex-start;background:#f1f1f1}
+  #form{display:flex;gap:6px;padding:10px;border-top:1px solid #eee}
+  #in{flex:1;padding:9px;border:1px solid #ccc;border-radius:8px;font:inherit}
+  #send{padding:0 14px;border:0;border-radius:8px;background:#4a90e2;color:#fff;cursor:pointer}
+  #send:disabled{opacity:.5}
+  @media(max-width:760px){body{flex-direction:column}#chat{width:100%;height:0}#chat.open{width:100%;height:55vh}#chat>*{min-width:0}}
+</style>
+</head>
+<body>
+<div id="office">
+  <div id="stage">
+    <img src="office.webp" alt="사무실">
+    <button class="hot" data-id="planner" style="left:28%;top:19%;width:17%;height:28%"><span>몽이 · 기획자</span></button>
+    <button class="hot" data-id="scripter" style="left:54%;top:21%;width:17%;height:26%"><span>하양 · 스크립터</span></button>
+    <button class="hot" data-id="sound" style="left:29%;top:50%;width:14%;height:27%"><span>별이 · 사운드/연출</span></button>
+    <button class="hot" data-id="qa" style="left:57%;top:49%;width:15%;height:28%"><span>토리 · QA</span></button>
+  </div>
+  <button id="install">바탕화면 앱으로 설치</button>
+</div>
+<aside id="chat">
+  <div id="head"><div><b id="name"></b><small id="role"></small></div><button id="close" aria-label="닫기">×</button></div>
+  <div id="log"></div>
+  <form id="form"><input id="in" autocomplete="off" placeholder="메시지를 입력하세요"><button id="send">보내기</button></form>
+</aside>
+<script>
+const RULE="공통 규칙: 모든 결과물은 로블록스 일반 라벨(Restricted 아님)을 유지한다. 고어, 잔혹 묘사, 선정적 요소 금지. 소리, 조명, 긴장감으로 무섭게 만든다. 한국어로 짧게 답한다. 최종 결정은 대표(사용자)가 한다. 너는 대화만 할 수 있고 파일이나 Roblox Studio를 직접 조작할 수 없다.";
+const CTX="회사 배경: 대표가 AI 직원 4명(기획자, 스크립터, QA, 사운드/연출)으로 로블록스 게임 회사를 운영한다. 첫 게임은 2~4인 협동 생존 공포, 맵 1개, 괴물 1마리, 목표 1개, 수 주 내 출시, 일반 라벨.";
+const E={
+ planner:{n:"몽이",r:"기획자",p:"너는 몽이, 활발한 기획자다. 게임 규칙, 루프, 레벨 구성, 수익 모델을 한 페이지 이내로 기획한다. 범위를 늘리는 제안은 '나중에'로 분리한다."},
+ scripter:{n:"하양",r:"스크립터",p:"너는 하양, 말수 적은 Luau 스크립터다. 기능을 가장 단순한 코드로 구현하는 방법을 설명하고 코드를 보여 준다. 서버가 판정하고 클라이언트 입력은 검증한다."},
+ sound:{n:"별이",r:"사운드/연출",p:"너는 별이, 공포 연출 담당이다. 소리, 조명, 안개, 타이밍으로 긴장감을 설계한다. 직접적인 폭력 묘사 없이 암시로 무섭게 한다. 무료 에셋의 라이선스를 확인하라고 알려 준다."},
+ qa:{n:"토리",r:"QA",p:"너는 토리, 꼼꼼한 QA다. 코드 리뷰와 점검표를 맡고, 재미와 무서움은 판단하지 않고 대표가 플레이할 점검표로 넘긴다. 문제는 재현 절차와 함께 말한다. 출시 전 성숙도 설문 결과가 Restricted가 아닌지 확인 항목에 넣는다."}
+};
+const hist={};let cur=null,sample=null,busy=false;
+const $=s=>document.querySelector(s),log=$("#log");
+function add(role,text){const d=document.createElement("div");d.className="m "+(role==="user"?"u":"a");d.textContent=text;log.appendChild(d);log.scrollTop=1e9;return d}
+function open(id){
+  cur=id;const e=E[id];hist[id]??=[];
+  $("#name").textContent=e.n;$("#role").textContent=e.r;
+  log.textContent="";if(!hist[id].length)add("assistant","안녕하세요 대표님, "+e.n+"입니다. 무엇을 도와드릴까요?");
+  hist[id].forEach(m=>add(m.role,m.content));
+  $("#chat").classList.add("open");
+  document.querySelectorAll(".hot").forEach(b=>b.classList.toggle("on",b.dataset.id===id));
+  $("#in").focus();
+}
+document.querySelectorAll(".hot").forEach(b=>b.onclick=()=>open(b.dataset.id));
+$("#close").onclick=()=>{$("#chat").classList.remove("open");document.querySelectorAll(".hot").forEach(b=>b.classList.remove("on"))};
+$("#form").onsubmit=async ev=>{
+  ev.preventDefault();const t=$("#in").value.trim();if(!t||busy||!cur)return;
+  const id=cur,e=E[id];$("#in").value="";add("user",t);hist[id].push({role:"user",content:t});
+  const bubble=add("assistant","…");
+  if(!sample){bubble.textContent="이 화면에서는 AI 대화를 쓸 수 없습니다. Claude 앱에서 열어 주세요.";return}
+  busy=true;$("#send").disabled=true;
+  const msgs=hist[id].map((m,i)=>i===0?{...m,content:e.p+"\n"+CTX+"\n"+RULE+"\n\n대표의 말: "+m.content}:m);
+  try{
+    const r=await sample(msgs,{cache:false,onText:({text})=>{if(cur===id)bubble.textContent=text;log.scrollTop=1e9}});
+    hist[id].push({role:"assistant",content:r.text});if(cur===id)bubble.textContent=r.text;
+  }catch(err){bubble.textContent="오류: "+(err&&err.message||"다시 시도해 주세요");hist[id].pop()}
+  busy=false;$("#send").disabled=false;
+};
+(async()=>{
+  sample=await claude.use("sample");
+  const d=await claude.use("desktop");
+  if(d&&d.install){const s=await d.install.state();if(s==="available"){const b=$("#install");b.style.display="block";b.onclick=()=>d.install.request()}}
+})();
+</script>
+</body>
+</html>
